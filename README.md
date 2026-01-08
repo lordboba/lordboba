@@ -1,7 +1,7 @@
-## Hi there, Tyler here. 👋
+## Hi, Tyler here. 👋
 Personal Website Link: https://www.tylerx.dev/
 
-I'm a San Diego native and UCLA CS student. I started coding through building random items in Scratch. After that, I had a competitive programming phase in early high school. Now, I build full-stack, mobile, and applied AI applications, infrastructure, and backend systems. Feel free to explore some of my projects here!
+I'm a San Diego native and UCLA CS student. I started coding through building random items in Scratch. After that, I had a competitive programming phase in early high school. Now, I build full-stack, mobile, and applied AI applications, agents, infrastructure, and backend systems. Feel free to explore some of my projects here!
 
 Random Fun Fact: I once ate a head of lettuce in 1 minute and 51 seconds.
 
