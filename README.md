@@ -1,11 +1,11 @@
 ## Hi, Tyler here. 👋
 Personal Website Link: https://www.tylerx.dev/
 
-I'm a San Diego native and UCLA CS student. I started coding through building random items in Scratch. After that, I had a competitive programming phase in early high school. Now, I build full-stack, mobile, and applied AI applications, agents, infrastructure, and backend systems. Feel free to explore some of my projects here!
+I'm from San Diego and I study CS at UCLA. I started coding through building random items in Scratch. After that, I had a competitive programming phase in early high school. Now, I build projects from full-stack and mobile, to applied AI infrastructure and backend systems. Feel free to explore my work here! 😺
 
 Random Fun Fact: I once ate a head of lettuce in 1 minute and 51 seconds.
 
-- B.S. Computer Science @ UCLA (Class of 2027)
+- B.S. Computer Science @ UCLA (Expected Graduation: Fall 2027)
 - From San Diego, now in Los Angeles
 - Specializes in building AI Agents + Backend Systems
 
@@ -48,18 +48,3 @@ Random Fun Fact: I once ate a head of lettuce in 1 minute and 51 seconds.
 - GitHub: [@lordboba](https://github.com/lordboba)
 - LinkedIn: [Tyler Xiao](https://www.linkedin.com/in/tyler-xiao/)
 - Email: tylerxiao@ucla.edu (feel free to reach out!)
-
-<!--
-**lordboba/lordboba** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
-
-Here are some ideas to get you started:
-
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
