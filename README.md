@@ -1,3 +1,12 @@
+<p>
+  <a href="https://www.tylerx.dev/">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="boba/now-dark.svg">
+      <img alt="Tyler Xiao, CS @ UCLA. Beside the name is Lord Boba, a 3D cup of milk tea in a gold crown whose mood follows my commits." src="boba/now-light.svg" width="830">
+    </picture>
+  </a>
+</p>
+
 ## Hi, Tyler here. 👋
 Personal Website Link: https://www.tylerx.dev/
 
@@ -9,7 +18,9 @@ Random Fun Fact: I once ate a head of lettuce in 1 minute and 51 seconds.
 - From San Diego, now in Los Angeles
 - Specializes in building AI Agents + Backend Systems
 
-## Misc. Experience
+## Experience
+- **Decagon — Software Engineering Intern (Sep 2026 – Dec 2026):** AI developer experience: making developers more productive with AI, and the infrastructure behind it.
+- **Ramp — Software Engineering Intern (Jun 2026 – Sep 2026):** Built agents for reimbursements and internal tools for the talent team.
 - **SafetyKit — Member of Technical Staff (May 2025 – Sep 2025):** First intern helping ship agentic AI workflows for trust & safety review processes.
 - **Scale AI — Technical Advisor Intern (Nov 2024 – May 2025):** Trained generative AI systems on complex coding and reasoning tasks.
 - **Upsilon Pi Epsilon @ UCLA — Induction & Membership Chair (May 2025 – Present):** Scaled onboarding and built Discord automation for the honor society.

@@ -1,0 +1,24 @@
+name: lord boba
+on:
+  schedule:
+    - cron: "23 */6 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: boba
+jobs:
+  mood:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 boba/mood.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Commit only if his mood changed
+        run: |
+          git add boba/now-light.svg boba/now-dark.svg
+          git diff --cached --quiet && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Lord Boba changed his mood"
+          git push
