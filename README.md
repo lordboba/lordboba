@@ -20,7 +20,7 @@ Random Fun Fact: I once ate a head of lettuce in 1 minute and 51 seconds.
 
 ## Experience
 - **Decagon — Software Engineering Intern (Sep 2026 – Dec 2026):** AI developer experience: making developers more productive with AI, and the infrastructure behind it.
-- **Ramp — Software Engineering Intern (Jun 2026 – Sep 2026):** Built agents for reimbursements and internal tools for the talent team.
+- **Ramp — Software Engineering Intern (Jun 2026 – Sep 2026):** Core + talent eng.
 - **SafetyKit — Member of Technical Staff (May 2025 – Sep 2025):** First intern helping ship agentic AI workflows for trust & safety review processes.
 - **Scale AI — Technical Advisor Intern (Nov 2024 – May 2025):** Trained generative AI systems on complex coding and reasoning tasks.
 - **Upsilon Pi Epsilon @ UCLA — Induction & Membership Chair (May 2025 – Present):** Scaled onboarding and built Discord automation for the honor society.
