@@ -18,13 +18,14 @@ My profile picture, in 3D. The card on my profile shows one of five moods, picke
 cd boba/src
 pip install bpy pillow numpy                # Blender as a Python module
 python model.py thrilled --out frames       # render a mood; do this for all five
+python model.py focused --face locked       # and one of his focused faces; do this for all four
 python card.py --frames frames              # pack them into ../cards
 python ../mood.py --mood thrilled           # show one
 ```
 
 - `fluid.py`: how he moves, and the sloshing tea and pearls. Run it alone to see how high the waves go.
-- `model.py`: the cup, crown, face and lights.
-- `card.py`: the words, colors and speech bubbles. All five moods' frames are needed to change these.
+- `model.py`: the cup, crown, faces and lights.
+- `card.py`: the words, colors and speech bubbles. `PHRASES` is what he cycles through while focused, and the face for each. All five moods' frames are needed to change these.
 
 ## Credits
 

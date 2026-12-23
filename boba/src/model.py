@@ -5,6 +5,10 @@ fluid.py works out how he moves and how the tea and pearls slosh; this draws it.
     pip install bpy pillow
     python model.py thrilled --out frames          # every frame of one mood
     python model.py focused --out frames --only 0  # a single frame
+    python model.py focused --face locked          # one of his changing expressions, on its own
+
+When he is focused his face keeps changing, so the cup is rendered without one and each face in FACES is a
+separate see-through layer, which card.py lays on top.
 """
 import argparse, math, os, sys
 
@@ -135,13 +139,13 @@ def vessel(grow, top, curve=0.14):
     return [(0.001, -grow)] + foot + [(cup_r(z) + grow, z) for z in (curve + (top - curve) * i / 12 for i in range(1, 13))]
 
 
-def stroke(points, r, mat, parent):
+def stroke(points, r, mat, parent, out=0.0):
     """A brush stroke laid on the front of the cup: x across, z up."""
     cu = bpy.data.curves.new("stroke", "CURVE")
     cu.dimensions, cu.bevel_depth, cu.bevel_resolution = "3D", r, 6
     line = cu.splines.new("POLY")
     line.points.add(len(points) - 1)
-    spots = [on_cup(x, z) for x, z in points]
+    spots = [on_cup(x, z, out) for x, z in points]
     for p, at in zip(line.points, spots):
         p.co = (*at, 1)
     cu.materials.append(mat)
@@ -162,13 +166,94 @@ def arc(cx, cz, w, h, n=16):
     return [(cx + w * t, cz - h * (1 - t * t)) for t in (i / n * 2 - 1 for i in range(n + 1))]
 
 
+def patch(points, mat, parent, out=0.012):
+    """A filled shape laid on the cup, drawn around its middle."""
+    n, rings = len(points), 6
+    cx, cz = (sum(p[k] for p in points) / n for k in (0, 1))
+    verts = [on_cup(cx + (x - cx) * j / rings, cz + (z - cz) * j / rings, out) for j in range(1, rings + 1) for x, z in points]
+    verts.append(on_cup(cx, cz, out))
+    faces = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(rings - 1) for i in range(n)]
+    faces += [(len(verts) - 1, (i + 1) % n, i) for i in range(n)]
+    return mesh("patch", verts, faces, mat, parent)
+
+
+def oval(cx, cz, w, h, n=48, power=2):
+    """An ellipse; a higher power makes it squarer."""
+    bend = lambda v: math.copysign(abs(v) ** (2 / power), v)
+    return [(cx + w * bend(math.cos(i / n * TAU)), cz + h * bend(math.sin(i / n * TAU))) for i in range(n)]
+
+
+def grin(cx, top, w, h, mat, ink, parent, tongue=None):
+    """A wide open mouth with a flat top."""
+    mouth = [(cx + w * math.cos(a), top + (h * math.sin(a) if math.sin(a) < 0 else 0)) for a in (i / 48 * TAU for i in range(48))]
+    patch(mouth, mat, parent)
+    if tongue:
+        patch(oval(cx, top - h * 0.72, w * 0.5, h * 0.2), tongue, parent, 0.02)
+    stroke(mouth + mouth[:1], 0.024, ink, parent, 0.012)
+
+
+def locked(parent, ink, glint):
+    """Brows down, staring straight ahead."""
+    for side in (-1, 1):
+        x = side * 0.25
+        patch(oval(x, 1.29, 0.075, 0.095), ink, parent, 0.02)
+        ball("glint", on_cup(x + 0.028, 1.33, 0.03), 0.024, glint, parent)
+        stroke([(side * 0.12, 1.385), (side * 0.41, 1.485)], 0.036, ink, parent, 0.02)
+    stroke([(-0.1, 1.09), (0.1, 1.09)], 0.029, ink, parent)
+
+
+def coding(parent, ink, glint):
+    """Round glasses lit by a screen, eyes running along the lines. The eyes are what moves."""
+    lens = material("lens", "#a9e4ff", 0.1, Emission_Color=rgb("#8fdcff"), Emission_Strength=0.35)
+    eyes = empty("eyes", parent)
+    for side in (-1, 1):
+        x = side * 0.25
+        patch(oval(x, 1.31, 0.185, 0.185), lens, parent, 0.02)
+        rim = oval(x, 1.31, 0.185, 0.185)
+        stroke(rim + rim[:1], 0.026, ink, parent, 0.03)
+        patch(oval(x, 1.31, 0.055, 0.075), ink, eyes, 0.03)
+        stroke([(side * 0.435, 1.33), (side * 0.6, 1.37)], 0.022, ink, parent, 0.02)
+    stroke([(-0.075, 1.335), (0, 1.355), (0.075, 1.335)], 0.024, ink, parent, 0.03)
+    stroke(arc(0.02, 1.055, 0.07, 0.03), 0.027, ink, parent)
+    return eyes
+
+
+def building(parent, ink, glint):
+    """Stars in his eyes and a huge grin."""
+    gold = material("spark", "#ffd21f", 0.25, Emission_Color=rgb("#ffb800"), Emission_Strength=0.25)
+    for side in (-1, 1):
+        star = [(side * 0.27 + 0.165 * (1 if k % 2 == 0 else 0.5) * math.sin(k * TAU / 10),
+                 1.33 + 0.165 * (1 if k % 2 == 0 else 0.5) * math.cos(k * TAU / 10)) for k in range(10)]
+        patch(star, gold, parent, 0.02)
+        stroke(star + star[:1], 0.022, ink, parent, 0.02)
+    grin(0, 1.12, 0.19, 0.2, material("inside", "#7d2226", 0.5), ink, parent, material("tongue", "#ff8d94", 0.4))
+
+
+def shades(parent, ink, glint):
+    """Sunglasses and half a smile."""
+    dark = material("shades", "#17131c", 0.07, Coat_Weight=1)
+    for side in (-1, 1):
+        x = side * 0.245
+        lens = [(px + side * 0.03 * (pz - 1.32) / 0.135, pz) for px, pz in oval(x, 1.32, 0.205, 0.135, power=3.4)]
+        patch(lens, dark, parent, 0.045)
+        stroke(lens + lens[:1], 0.026, ink, parent, 0.04)
+        for k, thick in ((-0.045, 0.016), (0.02, 0.009)):             # light catching the lens
+            stroke([(x + k - 0.035, 1.27), (x + k + 0.035, 1.38)], thick, glint, parent, 0.05)
+        stroke([(side * 0.46, 1.4), (side * 0.62, 1.42)], 0.026, ink, parent, 0.03)
+    stroke([(-0.06, 1.41), (0.06, 1.41)], 0.03, ink, parent, 0.04)
+    stroke([(-0.1 + 0.26 * t, 1.055 + 0.085 * t ** 2.4) for t in (i / 16 for i in range(17))], 0.029, ink, parent)
+
+
+FACES = {"locked": locked, "coding": coding, "building": building, "shades": shades}
+
+
 def face(mood, parent):
     ink = material("ink", "#120c0a", 0.3)
     glint = material("glint", "#ffffff", 0.2, Emission_Color=(1, 1, 1, 1), Emission_Strength=0.6)
     eye_x, eye_z, mouth_z = 0.285, 1.33, 1.09
     for side in (-1, 1):
         x = side * eye_x
-        if mood in ("focused", "thrilled"):          # the profile picture's own ^ ^
+        if mood == "thrilled":                       # the profile picture's own ^ ^
             stroke([(x - 0.125, eye_z - 0.075), (x - 0.06, eye_z + 0.01), (x, eye_z + 0.075), (x + 0.06, eye_z + 0.01),
                     (x + 0.125, eye_z - 0.075)], 0.031, ink, parent)
         elif mood == "napping":
@@ -189,7 +274,7 @@ def face(mood, parent):
     elif mood == "curious":
         stroke([(0.05 * math.cos(a), mouth_z + 0.06 * math.sin(a)) for a in (i / 24 * TAU for i in range(25))], 0.026, ink, parent)
     else:
-        w = {"focused": 0.14, "napping": 0.08, "daydreaming": 0.1}[mood]
+        w = {"napping": 0.08, "daydreaming": 0.1}[mood]
         stroke(arc(0, mouth_z + 0.03, w, 0.085 * w / 0.14), 0.029, ink, parent)
 
 
@@ -275,7 +360,7 @@ def light(name, at, size, power, color="#ffffff", aim=(0, 0, 1.3)):
     bpy.context.collection.objects.link(ob)
 
 
-def build(mood, sizes, samples, scale):
+def build(mood, sizes, samples, scale, only_face=None):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     s = bpy.context.scene
     s.render.engine, s.cycles.device, s.cycles.samples = "CYCLES", "CPU", samples
@@ -297,13 +382,22 @@ def build(mood, sizes, samples, scale):
     lathe("cup", vessel(SHELL, CUP_H + 0.05), clear(), body)
     boba = material("boba", "#5a2a14", 0.16, Coat_Weight=0.7)
     pearls = [ball("pearl", (0, 0, 0), size, boba, lean) for size in sizes]
-    face(mood, body)
+    looks, eyes = empty("looks", body), None
+    if only_face:
+        eyes = FACES[only_face](looks, material("ink", "#120c0a", 0.3), material("glint", "#ffffff", 0.2, Emission_Color=(1, 1, 1, 1), Emission_Strength=0.6))
+    elif mood != "focused":
+        face(mood, looks)
     head = empty("head", body, (0, 0, CUP_H))
     crown(head)
     hands = [ball("hand", (side * 1.16, -0.12, 0.98), 0.2, boba, lean) for side in (-1, 1)]
 
     bpy.ops.mesh.primitive_plane_add(size=30, location=(0, 0, -SHELL))
     bpy.context.object.is_shadow_catcher = True
+
+    if only_face:
+        worn = set(looks.children_recursive)
+        for ob in s.objects:
+            ob.hide_render = ob not in worn
 
     light("key", (-3.2, -4.2, 5.2), (2.6, 2.6), 330, "#fff3e2")
     light("front", (0.6, -7, 1.2), (3, 2), 110, "#fff6ea", (0, 0, 0.9))
@@ -316,7 +410,7 @@ def build(mood, sizes, samples, scale):
     ob.location, ob.rotation_euler = (0, -15.4, 4.35), (math.radians(80.6), 0, 0)
     bpy.context.collection.objects.link(ob)
     s.camera = ob
-    return root, lean, body, head, hands, drink, pearls
+    return (root, lean, body, head, hands, drink, pearls), eyes
 
 
 def pose(p, state, rig, spinning):
@@ -344,15 +438,26 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("mood", choices=SECONDS)
     p.add_argument("--out", default="frames")
+    p.add_argument("--face", choices=FACES, help="just this face, for focused")
     p.add_argument("--only", type=int, nargs="*", help="just these frames")
     p.add_argument("--samples", type=int, default=24)
     p.add_argument("--scale", type=int, default=100, help="percent of full size")
     a = p.parse_args()
     track, sizes, _ = simulate(a.mood)
-    rig = build(a.mood, sizes, a.samples, a.scale)
+    rig, eyes = build(a.mood, sizes, a.samples, a.scale, a.face)
+    if a.mood == "focused":                          # his faces vary, so no pearl may drift behind his mouth
+        for k, ob in enumerate(rig[-1]):
+            for state, t in zip(track, times(a.mood)):
+                off = state["pearls"][k, 0] + math.pi / 2 - math.radians(motion(a.mood, t)["yaw"])
+                if state["pearls"][k, 1] > 0.93 and abs((off + math.pi) % TAU - math.pi) < 0.36:
+                    ob.hide_render = True
+    folder = a.mood + ("-" + a.face if a.face else "")
     for i in range(len(track)) if a.only is None else a.only:
         pose(motion(a.mood, times(a.mood)[i]), track[i], rig, a.mood == "thrilled")
-        bpy.context.scene.render.filepath = os.path.abspath(os.path.join(a.out, a.mood, "%02d.png" % i))
+        if eyes:                                     # along a line, back, and along the next, three times a loop
+            line = i / len(track) * 3 % 1
+            eyes.rotation_euler[2] = math.radians(-4.5 + 9 * (line / 0.8 if line < 0.8 else (1 - line) / 0.2))
+        bpy.context.scene.render.filepath = os.path.abspath(os.path.join(a.out, folder, "%02d.png" % i))
         bpy.ops.render.render(write_still=True)
 
 
