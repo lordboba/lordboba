@@ -18,7 +18,7 @@ NAME = "Tyler Xiao"
 LINES = ["CS @ UCLA, building AI agents and backend systems", "Decagon, Ramp, SafetyKit, Scale AI"]
 SAYS = {"napping": None, "daydreaming": "just steeping.", "curious": "ooh, what's this?", "thrilled": "big day!!"}
 # while he is focused he goes through these, each with its own face from model.py, one per loop
-PHRASES = [("locked in", "locked"), ("coding", "coding"), ("building random shit", "building"), ("invocation right now", "shades")]
+PHRASES = [("locked in", "locked"), ("coding", "coding"), ("building random shit", "building")]
 # the blue of the profile picture, and the same blue at night
 THEMES = {"light": dict(bg="#c5e1f5", ink="#2b1710", muted="#4f4a4c", bubble="#ffffff", said="#2b1710"),
           "dark": dict(bg="#17293a", ink="#f9ead0", muted="#a9bccb", bubble="#f9ead0", said="#2b1710")}

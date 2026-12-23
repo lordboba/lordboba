@@ -18,7 +18,7 @@ My profile picture, in 3D. The card on my profile shows one of five moods, picke
 cd boba/src
 pip install bpy pillow numpy                # Blender as a Python module
 python model.py thrilled --out frames       # render a mood; do this for all five
-python model.py focused --face locked       # and one of his focused faces; do this for all four
+python model.py focused --face locked       # and one of his focused faces; do this for each one in PHRASES
 python card.py --frames frames              # pack them into ../cards
 python ../mood.py --mood thrilled           # show one
 ```
